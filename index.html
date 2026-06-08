@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hệ Thống Quay Thưởng</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:#1a1a2e;--primary-light:#16213e;--accent:#e94560;--accent2:#0f3460;--gold:#f5c518;--success:#2ecc71;--warning:#f39c12;--danger:#e74c3c;--info:#3498db;
+  --bg:#f0f2f5;--surface:#fff;--surface2:#f8f9fa;--border:#e2e8f0;--text:#1a1a2e;--text2:#64748b;--text3:#94a3b8;
+  --radius:10px;--radius-lg:16px;--shadow:0 2px 12px rgba(0,0,0,.08);--shadow-lg:0 8px 32px rgba(0,0,0,.12)
+}
+body{font-family:'Be Vietnam Pro',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+/* Layout */
+.app{display:flex;min-height:100vh}
+.sidebar{width:240px;background:var(--primary);color:#fff;display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;transition:.3s}
+.sidebar-logo{padding:24px 20px 20px;border-bottom:1px solid rgba(255,255,255,.1)}
+.sidebar-logo h1{font-family:'Playfair Display',serif;font-size:18px;color:#fff;line-height:1.2}
+.sidebar-logo span{font-size:11px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:1px}
+.sidebar-menu{padding:16px 0;flex:1;overflow-y:auto}
+.menu-section{padding:8px 20px 4px;font-size:10px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:1.5px;font-weight:600}
+.menu-item{display:flex;align-items:center;gap:10px;padding:10px 20px;cursor:pointer;font-size:13.5px;color:rgba(255,255,255,.7);transition:.2s;border-left:3px solid transparent}
+.menu-item:hover{background:rgba(255,255,255,.07);color:#fff}
+.menu-item.active{background:rgba(233,69,96,.15);color:var(--accent);border-left-color:var(--accent)}
+.menu-item svg{width:18px;height:18px;flex-shrink:0}
+.main{margin-left:240px;flex:1;min-height:100vh}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.topbar-title{font-size:16px;font-weight:600}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.badge-btn{background:var(--accent);color:#fff;border:none;padding:6px 16px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;transition:.2s}
+.badge-btn:hover{opacity:.9}
+.badge-btn.secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.content{padding:28px}
+/* Screen */
+.screen{display:none}
+.screen.active{display:block}
+/* Cards */
+.card{background:var(--surface);border-radius:var(--radius-lg);padding:20px 24px;box-shadow:var(--shadow);border:1px solid var(--border)}
+.stat-card{background:var(--surface);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow);border:1px solid var(--border)}
+.stat-card .label{font-size:12px;color:var(--text2);font-weight:500;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.stat-card .value{font-size:28px;font-weight:700;color:var(--text)}
+.stat-card .sub{font-size:12px;color:var(--text3);margin-top:4px}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+/* Table */
+.table-wrap{overflow-x:auto;margin:-1px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{padding:10px 16px;text-align:left;font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;border-bottom:2px solid var(--border);white-space:nowrap}
+td{padding:12px 16px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg)}
+/* Toolbar */
+.toolbar{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.toolbar-left{flex:1;display:flex;align-items:center;gap:10px}
+.search-box{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:0 12px;height:36px;min-width:240px}
+.search-box input{border:none;outline:none;font-size:13px;font-family:inherit;background:transparent;color:var(--text);width:100%}
+.search-box svg{color:var(--text3);flex-shrink:0}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:0 16px;height:36px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:none;font-family:inherit;transition:.2s;white-space:nowrap}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{opacity:.9}
+.btn-success{background:var(--success);color:#fff}.btn-success:hover{opacity:.9}
+.btn-outline{background:transparent;color:var(--text2);border:1px solid var(--border)}.btn-outline:hover{background:var(--surface2)}
+.btn-danger{background:var(--danger);color:#fff}.btn-danger:hover{opacity:.9}
+.btn-sm{height:28px;padding:0 10px;font-size:12px}
+.btn-icon{width:28px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:6px}
+/* Badge/Status */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-active{background:#d1fae5;color:#065f46}
+.badge-inactive{background:#fee2e2;color:#991b1b}
+.badge-pending{background:#fef9c3;color:#854d0e}
+.badge-blue{background:#dbeafe;color:#1e40af}
+.badge-purple{background:#ede9fe;color:#5b21b6}
+.badge-orange{background:#ffedd5;color:#9a3412}
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.show{display:flex}
+.modal{background:var(--surface);border-radius:var(--radius-lg);width:100%;max-width:800px;max-height:90vh;display:flex;flex-direction:column;box-shadow:var(--shadow-lg)}
+.modal-sm .modal{max-width:480px}
+.modal-lg .modal{max-width:960px}
+.modal-header{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.modal-header h2{font-size:16px;font-weight:700}
+.modal-body{padding:24px;overflow-y:auto;flex:1}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px;flex-shrink:0}
+.close-btn{width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:6px;background:var(--surface2);border:none;color:var(--text2);font-size:18px;transition:.2s}
+.close-btn:hover{background:var(--border)}
+/* Form */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group.full{grid-column:1/-1}
+.form-label{font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.5px}
+.form-control{height:38px;border:1px solid var(--border);border-radius:8px;padding:0 12px;font-size:13.5px;font-family:inherit;color:var(--text);background:var(--surface);outline:none;transition:.2s;width:100%}
+.form-control:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(233,69,96,.1)}
+select.form-control{cursor:pointer}
+textarea.form-control{height:80px;padding:10px 12px;resize:vertical}
+/* Section divider */
+.section-divider{margin:20px 0 16px;padding-bottom:8px;border-bottom:2px solid var(--border);font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px}
+.section-divider .dot{width:8px;height:8px;background:var(--accent);border-radius:50%}
+/* Sub table in modal */
+.sub-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+.sub-table th{padding:8px 12px;background:var(--surface2);font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;border:1px solid var(--border)}
+.sub-table td{padding:8px 12px;border:1px solid var(--border);color:var(--text)}
+/* Wheel */
+.wheel-screen{display:flex;gap:24px}
+.wheel-left{flex:1}
+.wheel-right{width:320px}
+.wheel-container{display:flex;flex-direction:column;align-items:center;gap:20px;padding:24px}
+canvas#wheelCanvas{border-radius:50%;box-shadow:0 0 40px rgba(233,69,96,.3)}
+.spin-btn{background:linear-gradient(135deg,var(--accent),#c0392b);color:#fff;border:none;padding:14px 48px;border-radius:30px;font-size:17px;font-weight:700;cursor:pointer;font-family:inherit;transition:.2s;box-shadow:0 4px 20px rgba(233,69,96,.4)}
+.spin-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(233,69,96,.5)}
+.spin-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.ticket-display{background:linear-gradient(135deg,var(--primary),var(--accent2));color:#fff;border-radius:var(--radius-lg);padding:20px;text-align:center;margin-bottom:16px}
+.ticket-display .number{font-size:48px;font-weight:700;font-family:'Playfair Display',serif;color:var(--gold)}
+.ticket-display .label{font-size:13px;opacity:.7}
+/* Result popup */
+.result-popup{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);z-index:2000;background:#fff;border-radius:20px;padding:40px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);transition:.4s cubic-bezier(.34,1.56,.64,1);min-width:320px}
+.result-popup.show{transform:translate(-50%,-50%) scale(1)}
+.result-popup .emoji{font-size:56px;margin-bottom:12px}
+.result-popup h2{font-size:20px;font-weight:700;margin-bottom:8px;color:var(--text)}
+.result-popup p{color:var(--text2);font-size:14px;margin-bottom:20px}
+.result-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1999;display:none}
+.result-overlay.show{display:block}
+/* Sale screen */
+.sale-layout{display:grid;grid-template-columns:1fr 380px;gap:20px;min-height:calc(100vh - 120px)}
+.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.product-card-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;cursor:pointer;transition:.2s;text-align:center}
+.product-card-item:hover{border-color:var(--accent);box-shadow:0 4px 16px rgba(233,69,96,.15)}
+.product-card-item .name{font-size:13px;font-weight:600;margin-top:8px}
+.product-card-item .price{font-size:12px;color:var(--text2);margin-top:2px}
+.cart-panel{background:var(--surface);border-radius:var(--radius-lg);border:1px solid var(--border);display:flex;flex-direction:column;height:fit-content;position:sticky;top:80px}
+.cart-header{padding:16px 20px;border-bottom:1px solid var(--border);font-weight:700;font-size:15px}
+.cart-items{padding:12px;flex:1;max-height:400px;overflow-y:auto}
+.cart-item{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px}
+.cart-item:hover{background:var(--surface2)}
+.cart-item .name{flex:1;font-size:13px;font-weight:500}
+.cart-item .qty-ctrl{display:flex;align-items:center;gap:6px}
+.qty-btn{width:24px;height:24px;border-radius:4px;border:1px solid var(--border);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--text)}
+.qty-btn:hover{background:var(--surface2)}
+.cart-item .qty{font-size:13px;font-weight:600;min-width:24px;text-align:center}
+.cart-item .subtotal{font-size:13px;font-weight:600;color:var(--accent);min-width:72px;text-align:right}
+.cart-summary{padding:16px 20px;border-top:1px solid var(--border)}
+.cart-total{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.cart-total .label{font-size:14px;color:var(--text2)}
+.cart-total .value{font-size:20px;font-weight:700;color:var(--accent)}
+.tickets-earned{background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1px solid #86efac;border-radius:8px;padding:10px 14px;margin-bottom:12px;display:flex;align-items:center;gap:8px;font-size:13px;color:#16a34a;font-weight:600}
+/* Customer */
+.customer-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;flex-shrink:0}
+/* Toast */
+.toast-container{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--primary);color:#fff;padding:12px 20px;border-radius:10px;font-size:13.5px;box-shadow:var(--shadow-lg);animation:slideIn .3s;display:flex;align-items:center;gap:10px;min-width:280px}
+.toast.success{background:var(--success)}
+.toast.danger{background:var(--danger)}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes confetti{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(100vh) rotate(720deg)}}
+.confetti-piece{position:fixed;width:8px;height:8px;border-radius:2px;z-index:3000;animation:confetti 2.5s ease-in forwards}
+/* Responsive */
+.empty-state{text-align:center;padding:60px 20px;color:var(--text3)}
+.empty-state svg{width:48px;height:48px;margin-bottom:12px;opacity:.4}
+.empty-state p{font-size:14px}
+/* Pagination */
+.pagination{display:flex;align-items:center;justify-content:space-between;padding-top:16px;font-size:13px}
+.page-info{color:var(--text2)}
+.page-btns{display:flex;gap:4px}
+.page-btns button{width:32px;height:32px;border:1px solid var(--border);background:var(--surface);border-radius:6px;cursor:pointer;font-size:13px;color:var(--text);transition:.2s}
+.page-btns button:hover,.page-btns button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+/* Unit conversion tooltip */
+.unit-tag{display:inline-block;padding:2px 8px;background:var(--surface2);border:1px solid var(--border);border-radius:4px;font-size:11px;color:var(--text2)}
+</style>
+</head>
+<body>
+<div class="app">
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <h1>🎡 LuckySpin</h1>
+    <span>Quản lý quay thưởng</span>
+  </div>
+  <nav class="sidebar-menu">
+    <div class="menu-section">Danh mục</div>
+    <div class="menu-item active" onclick="showScreen('products')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2Z"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+      Danh mục sản phẩm
+    </div>
+    <div class="menu-item" onclick="showScreen('customers')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0-3-3.85"/></svg>
+      Khách hàng
+    </div>
+    <div class="menu-section">Khuyến mãi</div>
+    <div class="menu-item" onclick="showScreen('promotions')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+      Chương trình KM
+    </div>
+    <div class="menu-item" onclick="showScreen('wheel')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg>
+      Màn quay thưởng
+    </div>
+    <div class="menu-section">Bán hàng</div>
+    <div class="menu-item" onclick="showScreen('sale')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      Bán hàng
+    </div>
+    <div class="menu-item" onclick="showScreen('orders')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="2"/><path d="m9 12 2 2 4-4"/></svg>
+      Danh sách đơn hàng
+    </div>
+  </nav>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="topbarTitle">Danh mục sản phẩm</div>
+    <div class="topbar-right">
+      <span id="currentDate" style="font-size:13px;color:var(--text2)"></span>
+    </div>
+  </div>
+
+  <!-- SCREEN: Products -->
+  <div class="screen active content" id="screen-products">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <div class="search-box">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" placeholder="Tìm sản phẩm..." id="productSearch" oninput="renderProducts()">
+        </div>
+        <select class="form-control" style="width:160px;height:36px" id="productTypeFilter" onchange="renderProducts()">
+          <option value="">Tất cả loại</option>
+          <option value="sale">Sản phẩm bán</option>
+          <option value="promo">Sản phẩm KM</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" onclick="openProductModal()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Thêm sản phẩm
+      </button>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Mã SP</th><th>Tên sản phẩm</th><th>Loại</th><th>Đơn vị</th><th>Quy đổi</th><th>Đơn giá</th><th>Thao tác</th></tr></thead>
+          <tbody id="productTableBody"></tbody>
+        </table>
+      </div>
+      <div class="pagination"><div class="page-info" id="productPageInfo"></div><div class="page-btns" id="productPageBtns"></div></div>
+    </div>
+  </div>
+
+  <!-- SCREEN: Customers -->
+  <div class="screen content" id="screen-customers">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <div class="search-box">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" placeholder="Tìm khách hàng..." id="customerSearch" oninput="renderCustomers()">
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="openCustomerModal()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Thêm khách hàng
+      </button>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Mã KH</th><th>Họ tên</th><th>Điện thoại</th><th>Email</th><th>Địa chỉ</th><th>Điểm tích lũy</th><th>Thao tác</th></tr></thead>
+          <tbody id="customerTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN: Promotions -->
+  <div class="screen content" id="screen-promotions">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <div class="search-box">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" placeholder="Tìm chương trình..." id="promoSearch" oninput="renderPromotions()">
+        </div>
+        <select class="form-control" style="width:180px;height:36px" id="promoTypeFilter" onchange="renderPromotions()">
+          <option value="">Tất cả loại</option>
+          <option value="discount">Giảm giá hóa đơn</option>
+          <option value="wheel">Quay thưởng</option>
+          <option value="gift">Tặng hàng</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" onclick="openPromoModal()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Thêm chương trình
+      </button>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Mã KM</th><th>Tên chương trình</th><th>Loại</th><th>Bắt đầu</th><th>Kết thúc</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+          <tbody id="promoTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN: Wheel -->
+  <div class="screen content" id="screen-wheel">
+    <div class="wheel-screen">
+      <div class="wheel-left">
+        <div class="card" style="margin-bottom:16px">
+          <div class="form-group">
+            <label class="form-label">Chọn chương trình quay thưởng</label>
+            <select class="form-control" id="wheelPromoSelect" onchange="loadWheelPromo()">
+              <option value="">-- Chọn chương trình --</option>
+            </select>
+          </div>
+        </div>
+        <div class="card wheel-container" id="wheelContainer">
+          <div style="text-align:center;color:var(--text3);padding:40px">Vui lòng chọn chương trình quay thưởng</div>
+        </div>
+      </div>
+      <div class="wheel-right">
+        <div class="card ticket-display" id="ticketDisplay" style="display:none">
+          <div class="label">Lượt quay còn lại</div>
+          <div class="number" id="ticketCount">0</div>
+          <div class="label" style="margin-top:4px">vé</div>
+        </div>
+        <div class="card" style="margin-bottom:16px">
+          <div class="section-divider"><div class="dot"></div>Lịch sử quay</div>
+          <div id="spinHistory" style="max-height:300px;overflow-y:auto">
+            <div class="empty-state" style="padding:20px"><p>Chưa có lịch sử</p></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-divider"><div class="dot"></div>Tra cứu lượt quay</div>
+          <div class="form-group">
+            <label class="form-label">Chọn khách hàng</label>
+            <select class="form-control" id="wheelCustomerSelect" onchange="loadCustomerTickets()">
+              <option value="">-- Chọn khách hàng --</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN: Sale -->
+  <div class="screen content" id="screen-sale">
+    <div class="sale-layout">
+      <div>
+        <div class="card" style="margin-bottom:16px">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div class="form-group" style="flex:1">
+              <label class="form-label">Khách hàng</label>
+              <select class="form-control" id="saleCustomer" onchange="updateCart()">
+                <option value="">Khách lẻ</option>
+              </select>
+            </div>
+            <div class="form-group" style="flex:1">
+              <label class="form-label">Chương trình KM</label>
+              <select class="form-control" id="salePromo" onchange="updateCart()">
+                <option value="">Không áp dụng</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <div class="search-box">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" placeholder="Tìm sản phẩm..." id="saleSearch" oninput="renderSaleProducts()">
+            </div>
+          </div>
+        </div>
+        <div class="product-grid" id="saleProductGrid"></div>
+      </div>
+      <div>
+        <div class="cart-panel card">
+          <div class="cart-header">🛒 Giỏ hàng</div>
+          <div class="cart-items" id="cartItems">
+            <div class="empty-state" style="padding:30px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg><p>Chưa có sản phẩm</p></div>
+          </div>
+          <div class="cart-summary">
+            <div class="tickets-earned" id="ticketsEarned" style="display:none">
+              🎫 Đã tích lũy: <strong id="ticketsEarnedNum">0</strong> vé quay thưởng
+            </div>
+            <div class="cart-total">
+              <span class="label">Tổng tiền</span>
+              <span class="value" id="cartTotal">0₫</span>
+            </div>
+            <button class="btn btn-success" style="width:100%;height:44px;font-size:15px" onclick="checkout()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              Thanh toán
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN: Orders -->
+  <div class="screen content" id="screen-orders">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <div class="search-box">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" placeholder="Tìm đơn hàng..." id="orderSearch" oninput="renderOrders()">
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Chương trình KM</th><th>Tổng tiền</th><th>Vé quay</th><th>Thời gian</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+          <tbody id="orderTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+
+<!-- MODALS -->
+
+<!-- Product Modal -->
+<div class="modal-overlay" id="productModal">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <h2 id="productModalTitle">Thêm sản phẩm</h2>
+      <button class="close-btn" onclick="closeModal('productModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Mã sản phẩm *</label>
+          <input class="form-control" id="pCode" placeholder="VD: SP001">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Loại sản phẩm *</label>
+          <select class="form-control" id="pType">
+            <option value="sale">Sản phẩm bán</option>
+            <option value="promo">Sản phẩm khuyến mãi</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Tên sản phẩm *</label>
+          <input class="form-control" id="pName" placeholder="Nhập tên sản phẩm">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Đơn vị tính *</label>
+          <select class="form-control" id="pUnit">
+            <option value="KG">KG (Kilogram)</option>
+            <option value="G">G (Gram)</option>
+            <option value="HOP">Hộp</option>
+            <option value="CAI">Cái</option>
+            <option value="LON">Lon</option>
+            <option value="GOI">Gói</option>
+            <option value="LIT">Lít</option>
+            <option value="CHAI">Chai</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Đơn vị quy đổi</label>
+          <input class="form-control" id="pConversionUnit" placeholder="VD: G" title="Đơn vị nhỏ hơn để quy đổi">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tỷ lệ quy đổi</label>
+          <input class="form-control" type="number" id="pConversionRate" placeholder="VD: 1000 (1KG=1000G)" value="1">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Đơn giá (₫) *</label>
+          <input class="form-control" type="number" id="pPrice" placeholder="0">
+        </div>
+        <input type="hidden" id="pEditId">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('productModal')">Hủy</button>
+      <button class="btn btn-primary" onclick="saveProduct()">Lưu sản phẩm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Customer Modal -->
+<div class="modal-overlay" id="customerModal">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <h2 id="customerModalTitle">Thêm khách hàng</h2>
+      <button class="close-btn" onclick="closeModal('customerModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Mã khách hàng</label>
+          <input class="form-control" id="cCode" placeholder="VD: KH001">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Họ và tên *</label>
+          <input class="form-control" id="cName" placeholder="Nguyễn Văn A">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Điện thoại *</label>
+          <input class="form-control" id="cPhone" placeholder="0901234567">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input class="form-control" id="cEmail" placeholder="email@example.com">
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Địa chỉ</label>
+          <input class="form-control" id="cAddress" placeholder="Số nhà, đường, phường, quận">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Ngày sinh</label>
+          <input class="form-control" type="date" id="cBirthday">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Giới tính</label>
+          <select class="form-control" id="cGender">
+            <option value="male">Nam</option>
+            <option value="female">Nữ</option>
+            <option value="other">Khác</option>
+          </select>
+        </div>
+        <input type="hidden" id="cEditId">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('customerModal')">Hủy</button>
+      <button class="btn btn-primary" onclick="saveCustomer()">Lưu khách hàng</button>
+    </div>
+  </div>
+</div>
+
+<!-- Promo Modal -->
+<div class="modal-overlay modal-lg" id="promoModal">
+  <div class="modal" style="max-width:960px">
+    <div class="modal-header">
+      <h2 id="promoModalTitle">Thêm chương trình khuyến mãi</h2>
+      <button class="close-btn" onclick="closeModal('promoModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr">
+        <div class="form-group">
+          <label class="form-label">Mã khuyến mãi *</label>
+          <input class="form-control" id="prCode" placeholder="VD: KM001">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Loại khuyến mãi *</label>
+          <select class="form-control" id="prType" onchange="togglePromoSections()">
+            <option value="wheel">Quay thưởng</option>
+            <option value="discount">Giảm giá hóa đơn</option>
+            <option value="gift">Tặng hàng</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Trạng thái</label>
+          <select class="form-control" id="prStatus">
+            <option value="active">Đang hoạt động</option>
+            <option value="inactive">Tạm dừng</option>
+            <option value="pending">Chờ diễn ra</option>
+          </select>
+        </div>
+        <div class="form-group full" style="grid-column:1/-1">
+          <label class="form-label">Tên chương trình *</label>
+          <input class="form-control" id="prName" placeholder="Nhập tên chương trình khuyến mãi">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Thời gian bắt đầu *</label>
+          <input class="form-control" type="datetime-local" id="prStart">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Thời gian kết thúc *</label>
+          <input class="form-control" type="datetime-local" id="prEnd">
+        </div>
+        <div class="form-group" id="discountSection" style="display:none">
+          <label class="form-label">Mức giảm (%)</label>
+          <input class="form-control" type="number" id="prDiscount" placeholder="VD: 10" min="0" max="100">
+        </div>
+      </div>
+
+      <!-- Buy products section -->
+      <div class="section-divider"><div class="dot"></div>Sản phẩm mua hàng (điều kiện tích vé)</div>
+      <button class="btn btn-outline btn-sm" onclick="openSelectProducts('buy')" style="margin-bottom:12px">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Thêm sản phẩm
+      </button>
+      <div id="prBuyList">
+        <div style="color:var(--text3);font-size:13px;padding:8px 0">Chưa có sản phẩm nào được chọn</div>
+      </div>
+
+      <!-- Prize products section -->
+      <div class="section-divider" id="prizeSection"><div class="dot"></div>Sản phẩm quay thưởng (phần thưởng)</div>
+      <button class="btn btn-outline btn-sm" onclick="openSelectProducts('prize')" style="margin-bottom:12px" id="addPrizeBtn">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Thêm phần thưởng
+      </button>
+      <div id="prPrizeList">
+        <div style="color:var(--text3);font-size:13px;padding:8px 0">Chưa có phần thưởng nào được chọn</div>
+      </div>
+      <input type="hidden" id="prEditId">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('promoModal')">Đóng (không lưu)</button>
+      <button class="btn btn-primary" onclick="savePromo()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13"/><polyline points="7 3 7 8 15 8"/></svg>
+        Lưu chương trình
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Select Products Modal -->
+<div class="modal-overlay" id="selectProductModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="selectProductTitle">Chọn sản phẩm</h2>
+      <button class="close-btn" onclick="closeModal('selectProductModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="search-box" style="margin-bottom:12px">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" placeholder="Tìm sản phẩm..." id="selectProductSearch" oninput="renderSelectProducts()">
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:40px"><input type="checkbox" id="selectAllProducts" onchange="toggleSelectAll()"></th><th>Mã SP</th><th>Tên sản phẩm</th><th>Đơn vị</th><th>Đơn giá</th></tr></thead>
+          <tbody id="selectProductBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <span style="font-size:13px;color:var(--text2)" id="selectedCount">Đã chọn: 0</span>
+      <button class="btn btn-outline" onclick="closeModal('selectProductModal')">Hủy</button>
+      <button class="btn btn-primary" onclick="confirmSelectProducts()">Xong</button>
+    </div>
+  </div>
+</div>
+
+<!-- Order Detail Modal -->
+<div class="modal-overlay" id="orderDetailModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="orderDetailTitle">Chi tiết đơn hàng</h2>
+      <button class="close-btn" onclick="closeModal('orderDetailModal')">✕</button>
+    </div>
+    <div class="modal-body" id="orderDetailBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('orderDetailModal')">Đóng</button>
+      <button class="btn btn-primary" onclick="printOrder()">🖨️ In phiếu</button>
+    </div>
+  </div>
+</div>
+
+<!-- Result Popup -->
+<div class="result-overlay" id="resultOverlay"></div>
+<div class="result-popup" id="resultPopup">
+  <div class="emoji" id="resultEmoji">🎉</div>
+  <h2 id="resultTitle">Chúc mừng!</h2>
+  <p id="resultMsg"></p>
+  <div id="resultBtns" style="display:flex;gap:10px;justify-content:center"></div>
+</div>
+
+<!-- Toast -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ========== DATA STORE ==========
+let data = {
+  products: [
+    {id:'p1',code:'SP001',name:'Gạo ST25',type:'sale',unit:'KG',convUnit:'G',convRate:1000,price:35000},
+    {id:'p2',code:'SP002',name:'Dầu ăn Tường An 1L',type:'sale',unit:'CHAI',convUnit:'',convRate:1,price:45000},
+    {id:'p3',code:'SP003',name:'Mì Hảo Hảo thùng',type:'sale',unit:'HOI',convUnit:'GOI',convRate:30,price:120000},
+    {id:'p4',code:'SP004',name:'Nước mắm Nam Ngư',type:'sale',unit:'CHAI',convUnit:'',convRate:1,price:25000},
+    {id:'p5',code:'SP005',name:'Máy xay sinh tố',type:'promo',unit:'CAI',convUnit:'',convRate:1,price:0},
+    {id:'p6',code:'SP006',name:'Nồi cơm điện',type:'promo',unit:'CAI',convUnit:'',convRate:1,price:0},
+    {id:'p7',code:'SP007',name:'Khăn tắm cao cấp',type:'promo',unit:'CAI',convUnit:'',convRate:1,price:0},
+    {id:'p8',code:'SP008',name:'Bình giữ nhiệt',type:'promo',unit:'CAI',convUnit:'',convRate:1,price:0},
+  ],
+  customers: [
+    {id:'c1',code:'KH001',name:'Nguyễn Thị Lan',phone:'0901234567',email:'lan@gmail.com',address:'12 Nguyễn Trãi, Q1',birthday:'1990-05-15',gender:'female',points:0},
+    {id:'c2',code:'KH002',name:'Trần Văn Minh',phone:'0912345678',email:'minh@gmail.com',address:'45 Lê Lợi, Q3',birthday:'1985-08-20',gender:'male',points:0},
+  ],
+  promotions: [
+    {id:'pr1',code:'KM001',name:'Mua gạo tích vé quay thưởng',type:'wheel',status:'active',start:'2025-06-01T00:00',end:'2025-12-31T23:59',discount:0,
+     buyProducts:[{productId:'p1',unit:'KG',weight:3,tickets:1}],
+     prizeProducts:[{productId:'p5',rate:30,qty:5},{productId:'p7',rate:50,qty:10},{productId:'p8',rate:20,qty:8}]},
+  ],
+  orders: [],
+  spinHistory: [],
+};
+
+let currentProductPage = 1, productPageSize = 10;
+let selectMode = 'buy', tempSelected = [];
+let currentOrder = null;
+let currentPromoId = null;
+let spinningCustomerId = null;
+let isSpinning = false;
+let prBuyProducts = [], prPrizeProducts = [];
+let editPromoId = null;
+
+// ========== HELPERS ==========
+function uid(){return 'id'+Date.now()+Math.random().toString(36).slice(2,6)}
+function fmtMoney(n){return n.toLocaleString('vi-VN')+'₫'}
+function fmtDate(s){if(!s)return '';return new Date(s).toLocaleDateString('vi-VN')}
+function fmtDateTime(s){if(!s)return '';return new Date(s).toLocaleString('vi-VN')}
+function toast(msg,type=''){
+  const t=document.createElement('div');
+  t.className='toast '+(type||'');
+  t.textContent=msg;
+  document.getElementById('toastContainer').appendChild(t);
+  setTimeout(()=>t.remove(),3000);
+}
+function openModal(id){document.getElementById(id).classList.add('show')}
+function closeModal(id){document.getElementById(id).classList.remove('show')}
+
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  document.querySelectorAll('.menu-item').forEach(m=>m.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  const titles={products:'Danh mục sản phẩm',customers:'Khách hàng',promotions:'Chương trình khuyến mãi',wheel:'Màn quay thưởng',sale:'Bán hàng',orders:'Danh sách đơn hàng'};
+  document.getElementById('topbarTitle').textContent=titles[name]||name;
+  if(name==='products')renderProducts();
+  if(name==='customers')renderCustomers();
+  if(name==='promotions')renderPromotions();
+  if(name==='wheel')initWheel();
+  if(name==='sale')initSale();
+  if(name==='orders')renderOrders();
+}
+
+function getStatusBadge(s){
+  const map={active:'<span class="badge badge-active">Đang hoạt động</span>',inactive:'<span class="badge badge-inactive">Tạm dừng</span>',pending:'<span class="badge badge-pending">Chờ diễn ra</span>'};
+  return map[s]||s;
+}
+function getPromoTypeBadge(t){
+  const map={wheel:'<span class="badge badge-purple">🎡 Quay thưởng</span>',discount:'<span class="badge badge-blue">💰 Giảm giá</span>',gift:'<span class="badge badge-orange">🎁 Tặng hàng</span>'};
+  return map[t]||t;
+}
+function getProductById(id){return data.products.find(p=>p.id===id)}
+function getCustomerById(id){return data.customers.find(c=>c.id===id)}
+
+// ========== PRODUCTS ==========
+function renderProducts(){
+  const search=document.getElementById('productSearch').value.toLowerCase();
+  const typeFilter=document.getElementById('productTypeFilter').value;
+  let list=data.products.filter(p=>{
+    const matchSearch=p.name.toLowerCase().includes(search)||p.code.toLowerCase().includes(search);
+    const matchType=!typeFilter||p.type===typeFilter;
+    return matchSearch&&matchType;
+  });
+  const total=list.length, pages=Math.ceil(total/productPageSize);
+  currentProductPage=Math.min(currentProductPage,pages||1);
+  const paged=list.slice((currentProductPage-1)*productPageSize,currentProductPage*productPageSize);
+  const tbody=document.getElementById('productTableBody');
+  if(!paged.length){tbody.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:40px">Không có sản phẩm nào</td></tr>';return;}
+  tbody.innerHTML=paged.map(p=>`<tr>
+    <td><code style="font-size:12px;background:var(--surface2);padding:2px 6px;border-radius:4px">${p.code}</code></td>
+    <td><strong>${p.name}</strong></td>
+    <td>${p.type==='sale'?'<span class="badge badge-blue">Sản phẩm bán</span>':'<span class="badge badge-purple">Sản phẩm KM</span>'}</td>
+    <td>${p.unit}</td>
+    <td>${p.convUnit?`1 ${p.unit} = ${p.convRate} ${p.convUnit}`:'<span style="color:var(--text3)">—</span>'}</td>
+    <td>${p.type==='sale'?fmtMoney(p.price):'<span style="color:var(--text3)">—</span>'}</td>
+    <td style="white-space:nowrap">
+      <button class="btn btn-outline btn-sm btn-icon" onclick="editProduct('${p.id}')" title="Sửa">✏️</button>
+      <button class="btn btn-outline btn-sm btn-icon" onclick="deleteProduct('${p.id}')" title="Xóa" style="margin-left:4px">🗑️</button>
+    </td>
+  </tr>`).join('');
+  document.getElementById('productPageInfo').textContent=`Hiển thị ${(currentProductPage-1)*productPageSize+1}–${Math.min(currentProductPage*productPageSize,total)} / ${total}`;
+  const pageBtns=document.getElementById('productPageBtns');
+  pageBtns.innerHTML='';
+  for(let i=1;i<=pages;i++){const b=document.createElement('button');b.textContent=i;if(i===currentProductPage)b.classList.add('active');b.onclick=()=>{currentProductPage=i;renderProducts()};pageBtns.appendChild(b);}
+}
+
+function openProductModal(id){
+  document.getElementById('productModalTitle').textContent=id?'Sửa sản phẩm':'Thêm sản phẩm';
+  ['pCode','pName','pConversionUnit'].forEach(f=>document.getElementById(f).value='');
+  document.getElementById('pType').value='sale';document.getElementById('pUnit').value='KG';
+  document.getElementById('pConversionRate').value='1';document.getElementById('pPrice').value='';document.getElementById('pEditId').value='';
+  if(id){
+    const p=getProductById(id);if(!p)return;
+    document.getElementById('pCode').value=p.code;document.getElementById('pName').value=p.name;
+    document.getElementById('pType').value=p.type;document.getElementById('pUnit').value=p.unit;
+    document.getElementById('pConversionUnit').value=p.convUnit||'';document.getElementById('pConversionRate').value=p.convRate;
+    document.getElementById('pPrice').value=p.price;document.getElementById('pEditId').value=p.id;
+  }
+  openModal('productModal');
+}
+function editProduct(id){openProductModal(id)}
+function deleteProduct(id){
+  if(!confirm('Xóa sản phẩm này?'))return;
+  data.products=data.products.filter(p=>p.id!==id);renderProducts();toast('Đã xóa sản phẩm','danger');
+}
+function saveProduct(){
+  const code=document.getElementById('pCode').value.trim();
+  const name=document.getElementById('pName').value.trim();
+  const price=parseFloat(document.getElementById('pPrice').value)||0;
+  const editId=document.getElementById('pEditId').value;
+  if(!code||!name){toast('Vui lòng nhập mã và tên sản phẩm','danger');return;}
+  const obj={id:editId||uid(),code,name,type:document.getElementById('pType').value,unit:document.getElementById('pUnit').value,
+    convUnit:document.getElementById('pConversionUnit').value.trim(),convRate:parseFloat(document.getElementById('pConversionRate').value)||1,price};
+  if(editId){const i=data.products.findIndex(p=>p.id===editId);if(i>=0)data.products[i]=obj;}
+  else data.products.push(obj);
+  closeModal('productModal');renderProducts();toast(editId?'Đã cập nhật sản phẩm':'Đã thêm sản phẩm','success');
+}
+
+// ========== CUSTOMERS ==========
+function renderCustomers(){
+  const search=document.getElementById('customerSearch').value.toLowerCase();
+  const list=data.customers.filter(c=>c.name.toLowerCase().includes(search)||c.phone.includes(search)||(c.code||'').toLowerCase().includes(search));
+  const tbody=document.getElementById('customerTableBody');
+  if(!list.length){tbody.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:40px">Không có khách hàng</td></tr>';return;}
+  tbody.innerHTML=list.map(c=>`<tr>
+    <td><code style="font-size:12px;background:var(--surface2);padding:2px 6px;border-radius:4px">${c.code}</code></td>
+    <td><div style="display:flex;align-items:center;gap:8px"><div class="customer-avatar">${c.name.slice(-1)}</div>${c.name}</div></td>
+    <td>${c.phone}</td><td>${c.email||'—'}</td><td>${c.address||'—'}</td>
+    <td><span class="badge badge-active">🎫 ${c.points||0} vé</span></td>
+    <td style="white-space:nowrap">
+      <button class="btn btn-outline btn-sm btn-icon" onclick="editCustomer('${c.id}')">✏️</button>
+      <button class="btn btn-outline btn-sm btn-icon" onclick="deleteCustomer('${c.id}')" style="margin-left:4px">🗑️</button>
+    </td>
+  </tr>`).join('');
+}
+function openCustomerModal(id){
+  document.getElementById('customerModalTitle').textContent=id?'Sửa khách hàng':'Thêm khách hàng';
+  ['cCode','cName','cPhone','cEmail','cAddress'].forEach(f=>document.getElementById(f).value='');
+  document.getElementById('cBirthday').value='';document.getElementById('cGender').value='male';document.getElementById('cEditId').value='';
+  if(id){
+    const c=getCustomerById(id);if(!c)return;
+    document.getElementById('cCode').value=c.code;document.getElementById('cName').value=c.name;document.getElementById('cPhone').value=c.phone;
+    document.getElementById('cEmail').value=c.email||'';document.getElementById('cAddress').value=c.address||'';
+    document.getElementById('cBirthday').value=c.birthday||'';document.getElementById('cGender').value=c.gender||'male';document.getElementById('cEditId').value=c.id;
+  }
+  openModal('customerModal');
+}
+function editCustomer(id){openCustomerModal(id)}
+function deleteCustomer(id){
+  if(!confirm('Xóa khách hàng này?'))return;
+  data.customers=data.customers.filter(c=>c.id!==id);renderCustomers();toast('Đã xóa khách hàng','danger');
+}
+function saveCustomer(){
+  const name=document.getElementById('cName').value.trim(),phone=document.getElementById('cPhone').value.trim();
+  const editId=document.getElementById('cEditId').value;
+  if(!name||!phone){toast('Vui lòng nhập họ tên và số điện thoại','danger');return;}
+  const code=document.getElementById('cCode').value.trim()||('KH'+String(data.customers.length+1).padStart(3,'0'));
+  const obj={id:editId||uid(),code,name,phone,email:document.getElementById('cEmail').value.trim(),
+    address:document.getElementById('cAddress').value.trim(),birthday:document.getElementById('cBirthday').value,
+    gender:document.getElementById('cGender').value,points:0};
+  if(editId){const i=data.customers.findIndex(c=>c.id===editId);if(i>=0){obj.points=data.customers[i].points;data.customers[i]=obj;}}
+  else data.customers.push(obj);
+  closeModal('customerModal');renderCustomers();toast(editId?'Đã cập nhật khách hàng':'Đã thêm khách hàng','success');
+  refreshSelects();
+}
+
+// ========== PROMOTIONS ==========
+function renderPromotions(){
+  const search=document.getElementById('promoSearch').value.toLowerCase();
+  const typeFilter=document.getElementById('promoTypeFilter').value;
+  let list=data.promotions.filter(p=>{
+    const matchS=p.name.toLowerCase().includes(search)||p.code.toLowerCase().includes(search);
+    const matchT=!typeFilter||p.type===typeFilter;
+    return matchS&&matchT;
+  });
+  const tbody=document.getElementById('promoTableBody');
+  if(!list.length){tbody.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:40px">Không có chương trình nào</td></tr>';return;}
+  tbody.innerHTML=list.map(p=>`<tr>
+    <td><code style="font-size:12px;background:var(--surface2);padding:2px 6px;border-radius:4px">${p.code}</code></td>
+    <td><strong>${p.name}</strong></td>
+    <td>${getPromoTypeBadge(p.type)}</td>
+    <td>${fmtDate(p.start)}</td><td>${fmtDate(p.end)}</td>
+    <td>${getStatusBadge(p.status)}</td>
+    <td style="white-space:nowrap">
+      <button class="btn btn-outline btn-sm btn-icon" onclick="editPromo('${p.id}')">✏️</button>
+      <button class="btn btn-outline btn-sm btn-icon" onclick="deletePromo('${p.id}')" style="margin-left:4px">🗑️</button>
+    </td>
+  </tr>`).join('');
+}
+
+function openPromoModal(id){
+  editPromoId=id||null;prBuyProducts=[];prPrizeProducts=[];
+  document.getElementById('promoModalTitle').textContent=id?'Sửa chương trình':'Thêm chương trình';
+  ['prCode','prName','prStart','prEnd'].forEach(f=>document.getElementById(f).value='');
+  document.getElementById('prType').value='wheel';document.getElementById('prStatus').value='active';
+  document.getElementById('prDiscount').value='';document.getElementById('prEditId').value='';
+  if(id){
+    const p=data.promotions.find(x=>x.id===id);if(!p)return;
+    document.getElementById('prCode').value=p.code;document.getElementById('prName').value=p.name;
+    document.getElementById('prType').value=p.type;document.getElementById('prStatus').value=p.status;
+    document.getElementById('prStart').value=p.start;document.getElementById('prEnd').value=p.end;
+    document.getElementById('prDiscount').value=p.discount||'';document.getElementById('prEditId').value=p.id;
+    prBuyProducts=JSON.parse(JSON.stringify(p.buyProducts||[]));
+    prPrizeProducts=JSON.parse(JSON.stringify(p.prizeProducts||[]));
+  }
+  togglePromoSections();renderPromoLists();openModal('promoModal');
+}
+function editPromo(id){openPromoModal(id)}
+function deletePromo(id){
+  if(!confirm('Xóa chương trình này?'))return;
+  data.promotions=data.promotions.filter(p=>p.id!==id);renderPromotions();toast('Đã xóa chương trình','danger');
+  refreshSelects();
+}
+function togglePromoSections(){
+  const t=document.getElementById('prType').value;
+  document.getElementById('discountSection').style.display=t==='discount'?'block':'none';
+  document.getElementById('prizeSection').style.display=t==='wheel'?'block':'none';
+  document.getElementById('addPrizeBtn').style.display=t==='wheel'?'inline-flex':'none';
+}
+
+function renderPromoLists(){
+  // Buy products
+  const buyDiv=document.getElementById('prBuyList');
+  if(!prBuyProducts.length){buyDiv.innerHTML='<div style="color:var(--text3);font-size:13px;padding:8px 0">Chưa có sản phẩm nào được chọn</div>';return;}
+  buyDiv.innerHTML=`<table class="sub-table"><thead><tr><th>Sản phẩm</th><th>Đơn vị</th><th>Trọng số (mua)</th><th>Vé tích lũy</th><th></th></tr></thead><tbody>
+  ${prBuyProducts.map((b,i)=>{const p=getProductById(b.productId);return`<tr>
+    <td>${p?p.name:'?'}</td>
+    <td><select onchange="prBuyProducts[${i}].unit=this.value" style="border:1px solid var(--border);border-radius:4px;padding:2px 6px;font-size:12px">${['KG','G','HOI','CAI','LON','GOI','LIT','CHAI'].map(u=>`<option${b.unit===u?' selected':''}>${u}</option>`).join('')}</select></td>
+    <td><input type="number" value="${b.weight}" min="1" onchange="prBuyProducts[${i}].weight=+this.value" style="width:70px;border:1px solid var(--border);border-radius:4px;padding:2px 6px;font-size:12px"></td>
+    <td><input type="number" value="${b.tickets}" min="1" onchange="prBuyProducts[${i}].tickets=+this.value" style="width:60px;border:1px solid var(--border);border-radius:4px;padding:2px 6px;font-size:12px"></td>
+    <td><button onclick="prBuyProducts.splice(${i},1);renderPromoLists()" style="border:none;background:none;cursor:pointer;color:var(--danger)">✕</button></td>
+  </tr>`}).join('')}</tbody></table>`;
+  // Prize products
+  const prizeDiv=document.getElementById('prPrizeList');
+  if(!prPrizeProducts.length){prizeDiv.innerHTML='<div style="color:var(--text3);font-size:13px;padding:8px 0">Chưa có phần thưởng nào được chọn</div>';return;}
+  prizeDiv.innerHTML=`<table class="sub-table"><thead><tr><th>Phần thưởng</th><th>Tỷ lệ trúng (%)</th><th>Tổng số lượng</th><th></th></tr></thead><tbody>
+  ${prPrizeProducts.map((b,i)=>{const p=getProductById(b.productId);return`<tr>
+    <td>${p?p.name:'?'}</td>
+    <td><input type="number" value="${b.rate}" min="1" max="100" onchange="prPrizeProducts[${i}].rate=+this.value" style="width:70px;border:1px solid var(--border);border-radius:4px;padding:2px 6px;font-size:12px"></td>
+    <td><input type="number" value="${b.qty}" min="1" onchange="prPrizeProducts[${i}].qty=+this.value" style="width:70px;border:1px solid var(--border);border-radius:4px;padding:2px 6px;font-size:12px"></td>
+    <td><button onclick="prPrizeProducts.splice(${i},1);renderPromoLists()" style="border:none;background:none;cursor:pointer;color:var(--danger)">✕</button></td>
+  </tr>`}).join('')}</tbody></table>`;
+}
+
+function savePromo(){
+  const code=document.getElementById('prCode').value.trim(),name=document.getElementById('prName').value.trim();
+  const start=document.getElementById('prStart').value,end=document.getElementById('prEnd').value;
+  if(!code||!name||!start||!end){toast('Vui lòng điền đầy đủ thông tin','danger');return;}
+  const editId=document.getElementById('prEditId').value;
+  const obj={id:editId||uid(),code,name,type:document.getElementById('prType').value,
+    status:document.getElementById('prStatus').value,start,end,
+    discount:parseFloat(document.getElementById('prDiscount').value)||0,
+    buyProducts:JSON.parse(JSON.stringify(prBuyProducts)),
+    prizeProducts:JSON.parse(JSON.stringify(prPrizeProducts))};
+  if(editId){const i=data.promotions.findIndex(p=>p.id===editId);if(i>=0)data.promotions[i]=obj;}
+  else data.promotions.push(obj);
+  closeModal('promoModal');renderPromotions();toast(editId?'Đã cập nhật chương trình':'Đã thêm chương trình','success');
+  refreshSelects();
+}
+
+// ========== SELECT PRODUCTS ==========
+function openSelectProducts(mode){
+  selectMode=mode;tempSelected=[];
+  document.getElementById('selectProductTitle').textContent=mode==='buy'?'Chọn sản phẩm bán hàng':'Chọn sản phẩm khuyến mãi';
+  document.getElementById('selectProductSearch').value='';
+  renderSelectProducts();openModal('selectProductModal');
+}
+function renderSelectProducts(){
+  const search=document.getElementById('selectProductSearch').value.toLowerCase();
+  const typeFilter=selectMode==='buy'?'sale':'promo';
+  const list=data.products.filter(p=>p.type===typeFilter&&(p.name.toLowerCase().includes(search)||p.code.toLowerCase().includes(search)));
+  document.getElementById('selectProductBody').innerHTML=list.map(p=>`<tr>
+    <td><input type="checkbox" value="${p.id}" ${tempSelected.includes(p.id)?'checked':''} onchange="toggleSelectProduct('${p.id}',this.checked)"></td>
+    <td><code style="font-size:12px">${p.code}</code></td><td>${p.name}</td><td>${p.unit}</td>
+    <td>${p.type==='sale'?fmtMoney(p.price):'—'}</td>
+  </tr>`).join('');
+  document.getElementById('selectedCount').textContent=`Đã chọn: ${tempSelected.length}`;
+}
+function toggleSelectProduct(id,checked){
+  if(checked&&!tempSelected.includes(id))tempSelected.push(id);
+  else tempSelected=tempSelected.filter(x=>x!==id);
+  document.getElementById('selectedCount').textContent=`Đã chọn: ${tempSelected.length}`;
+}
+function toggleSelectAll(){
+  const checked=document.getElementById('selectAllProducts').checked;
+  document.querySelectorAll('#selectProductBody input[type=checkbox]').forEach(cb=>{cb.checked=checked;toggleSelectProduct(cb.value,checked);});
+}
+function confirmSelectProducts(){
+  if(!tempSelected.length){toast('Chưa chọn sản phẩm nào','danger');return;}
+  if(selectMode==='buy'){
+    tempSelected.forEach(id=>{if(!prBuyProducts.find(b=>b.productId===id))prBuyProducts.push({productId:id,unit:'KG',weight:3,tickets:1});});
+  }else{
+    tempSelected.forEach(id=>{if(!prPrizeProducts.find(b=>b.productId===id))prPrizeProducts.push({productId:id,rate:30,qty:10});});
+  }
+  renderPromoLists();closeModal('selectProductModal');toast(`Đã thêm ${tempSelected.length} sản phẩm`,'success');
+}
+
+// ========== WHEEL ==========
+let wheelAngle=0, wheelColors=['#e94560','#0f3460','#f5c518','#2ecc71','#9b59b6','#e67e22','#1abc9c','#e74c3c'];
+function initWheel(){
+  const sel=document.getElementById('wheelPromoSelect');
+  sel.innerHTML='<option value="">-- Chọn chương trình --</option>';
+  data.promotions.filter(p=>p.type==='wheel'&&p.status==='active').forEach(p=>{
+    sel.innerHTML+=`<option value="${p.id}">${p.name}</option>`;
+  });
+  const custSel=document.getElementById('wheelCustomerSelect');
+  custSel.innerHTML='<option value="">-- Chọn khách hàng --</option>';
+  data.customers.forEach(c=>{custSel.innerHTML+=`<option value="${c.id}">${c.name} (${c.phone})</option>`;});
+}
+function loadWheelPromo(){
+  const promoId=document.getElementById('wheelPromoSelect').value;
+  const promo=data.promotions.find(p=>p.id===promoId);
+  const container=document.getElementById('wheelContainer');
+  if(!promo){container.innerHTML='<div style="text-align:center;color:var(--text3);padding:40px">Vui lòng chọn chương trình quay thưởng</div>';return;}
+  currentPromoId=promoId;
+  const prizes=promo.prizeProducts;
+  if(!prizes||!prizes.length){container.innerHTML='<div style="text-align:center;color:var(--text3);padding:40px">Chương trình chưa có phần thưởng</div>';return;}
+  container.innerHTML=`
+    <div style="position:relative;display:inline-block">
+      <div style="position:absolute;top:-20px;left:50%;transform:translateX(-50%);z-index:10;font-size:32px">▼</div>
+      <canvas id="wheelCanvas" width="380" height="380"></canvas>
+    </div>
+    <button class="spin-btn" id="spinBtn" onclick="startSpin()">🎡 QUAY NGAY</button>
+    <div style="font-size:13px;color:var(--text2)" id="spinStatus">Chọn khách hàng và nhấn Quay</div>
+  `;
+  drawWheel(prizes,0);
+}
+function drawWheel(prizes,angle){
+  const canvas=document.getElementById('wheelCanvas');if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  const cx=190,cy=190,r=180,n=prizes.length,arc=(2*Math.PI)/n;
+  ctx.clearRect(0,0,380,380);
+  prizes.forEach((prize,i)=>{
+    const p=getProductById(prize.productId);
+    const name=p?p.name:'Phần thưởng';
+    const startA=angle+i*arc,endA=startA+arc;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,startA,endA);ctx.closePath();
+    ctx.fillStyle=wheelColors[i%wheelColors.length];ctx.fill();
+    ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(startA+arc/2);
+    ctx.textAlign='right';ctx.fillStyle='#fff';ctx.font='bold 13px Be Vietnam Pro,sans-serif';
+    const label=name.length>14?name.slice(0,14)+'…':name;
+    ctx.fillText(label,r-12,5);ctx.restore();
+    // Rate label
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(startA+arc/2);
+    ctx.textAlign='right';ctx.fillStyle='rgba(255,255,255,0.7)';ctx.font='11px Be Vietnam Pro,sans-serif';
+    ctx.fillText(`${prize.rate}%`,r-12,20);ctx.restore();
+  });
+  // Center circle
+  ctx.beginPath();ctx.arc(cx,cy,30,0,2*Math.PI);ctx.fillStyle='#fff';ctx.fill();
+  ctx.beginPath();ctx.arc(cx,cy,24,0,2*Math.PI);ctx.fillStyle='var(--accent,#e94560)';ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('SPIN',cx,cy);
+}
+function loadCustomerTickets(){
+  const custId=document.getElementById('wheelCustomerSelect').value;
+  const cust=getCustomerById(custId);
+  if(cust){
+    document.getElementById('ticketDisplay').style.display='block';
+    document.getElementById('ticketCount').textContent=cust.points||0;
+    spinningCustomerId=custId;
+    document.getElementById('spinStatus')&&(document.getElementById('spinStatus').textContent=`Khách: ${cust.name} — ${cust.points||0} lượt quay`);
+  }else{
+    document.getElementById('ticketDisplay').style.display='none';spinningCustomerId=null;
+  }
+}
+function startSpin(){
+  if(isSpinning)return;
+  if(!currentPromoId){toast('Vui lòng chọn chương trình quay thưởng','danger');return;}
+  if(!spinningCustomerId){toast('Vui lòng chọn khách hàng','danger');return;}
+  const cust=getCustomerById(spinningCustomerId);
+  if(!cust||!cust.points||cust.points<1){showResult(false);return;}
+  const promo=data.promotions.find(p=>p.id===currentPromoId);
+  const prizes=promo.prizeProducts;
+  // Determine prize by rate
+  const totalRate=prizes.reduce((s,p)=>s+(p.rate||0),0);
+  let rand=Math.random()*totalRate,cumulative=0,prizeIndex=0;
+  for(let i=0;i<prizes.length;i++){cumulative+=prizes[i].rate;if(rand<=cumulative){prizeIndex=i;break;}}
+  const prize=prizes[prizeIndex];
+  const prizeProduct=getProductById(prize.productId);
+  // Spin animation
+  isSpinning=true;
+  document.getElementById('spinBtn').disabled=true;
+  const n=prizes.length,arc=(2*Math.PI)/n;
+  const targetAngle=-(prizeIndex*arc+arc/2);
+  const spins=5*2*Math.PI;
+  const finalAngle=spins+targetAngle;
+  let start=null,initial=wheelAngle;
+  function animate(ts){
+    if(!start)start=ts;
+    const elapsed=(ts-start)/3000;
+    if(elapsed<1){
+      const ease=1-Math.pow(1-elapsed,4);
+      wheelAngle=initial+finalAngle*ease;
+      drawWheel(prizes,wheelAngle);
+      requestAnimationFrame(animate);
+    }else{
+      wheelAngle=initial+finalAngle;
+      drawWheel(prizes,wheelAngle);
+      isSpinning=false;
+      document.getElementById('spinBtn').disabled=false;
+      // Deduct ticket
+      cust.points=Math.max(0,(cust.points||0)-1);
+      document.getElementById('ticketCount').textContent=cust.points;
+      // Record history
+      const histEntry={time:new Date().toISOString(),customer:cust.name,prize:prizeProduct?prizeProduct.name:'Phần thưởng',promoName:promo.name};
+      data.spinHistory.unshift(histEntry);
+      renderSpinHistory();
+      showResult(true,prizeProduct?prizeProduct.name:'Phần thưởng');
+      // Confetti
+      launchConfetti();
+    }
+  }
+  requestAnimationFrame(animate);
+}
+function renderSpinHistory(){
+  const div=document.getElementById('spinHistory');
+  if(!data.spinHistory.length){div.innerHTML='<div class="empty-state" style="padding:20px"><p>Chưa có lịch sử</p></div>';return;}
+  div.innerHTML=data.spinHistory.slice(0,20).map(h=>`<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:12px">
+    <div style="font-weight:600;color:var(--text)">🎁 ${h.prize}</div>
+    <div style="color:var(--text2)">${h.customer}</div>
+    <div style="color:var(--text3)">${fmtDateTime(h.time)}</div>
+  </div>`).join('');
+}
+function showResult(won,prizeName){
+  const overlay=document.getElementById('resultOverlay'),popup=document.getElementById('resultPopup');
+  document.getElementById('resultEmoji').textContent=won?'🎉':'😢';
+  document.getElementById('resultTitle').textContent=won?'Chúc mừng!':'Hết lượt quay';
+  document.getElementById('resultMsg').textContent=won?`Bạn đã trúng: ${prizeName}`:'Bạn đã hết lượt quay';
+  document.getElementById('resultBtns').innerHTML=won
+    ?`<button class="btn btn-primary" onclick="closeResult()">🎊 Tuyệt vời!</button>`
+    :`<button class="btn btn-primary" onclick="closeResult();showScreen('sale')">🛒 Mua hàng</button><button class="btn btn-outline" onclick="closeResult()">Đóng</button>`;
+  overlay.classList.add('show');popup.classList.add('show');
+}
+function closeResult(){
+  document.getElementById('resultOverlay').classList.remove('show');
+  document.getElementById('resultPopup').classList.remove('show');
+}
+function launchConfetti(){
+  const colors=['#e94560','#f5c518','#2ecc71','#3498db','#9b59b6','#e67e22'];
+  for(let i=0;i<40;i++){
+    const el=document.createElement('div');
+    el.className='confetti-piece';
+    el.style.cssText=`left:${Math.random()*100}vw;top:-10px;background:${colors[Math.floor(Math.random()*colors.length)]};animation-duration:${1.5+Math.random()*2}s;animation-delay:${Math.random()*.5}s;transform:rotate(${Math.random()*360}deg)`;
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),3500);
+  }
+}
+
+// ========== SALE ==========
+let cart=[];
+function initSale(){
+  renderSaleProducts();updateCartUI();
+  const custSel=document.getElementById('saleCustomer');
+  custSel.innerHTML='<option value="">Khách lẻ</option>';
+  data.customers.forEach(c=>{custSel.innerHTML+=`<option value="${c.id}">${c.name} (${c.phone})</option>`;});
+  const promoSel=document.getElementById('salePromo');
+  promoSel.innerHTML='<option value="">Không áp dụng</option>';
+  data.promotions.filter(p=>p.status==='active').forEach(p=>{promoSel.innerHTML+=`<option value="${p.id}">${p.name}</option>`;});
+}
+function renderSaleProducts(){
+  const search=document.getElementById('saleSearch').value.toLowerCase();
+  const list=data.products.filter(p=>p.type==='sale'&&(p.name.toLowerCase().includes(search)||p.code.toLowerCase().includes(search)));
+  const grid=document.getElementById('saleProductGrid');
+  if(!list.length){grid.innerHTML='<div style="color:var(--text3);padding:20px;font-size:13px">Không có sản phẩm nào</div>';return;}
+  grid.innerHTML=list.map(p=>`<div class="product-card-item" onclick="addToCart('${p.id}')">
+    <div style="font-size:32px">${getProductEmoji(p.unit)}</div>
+    <div class="name">${p.name}</div>
+    <div class="price">${fmtMoney(p.price)} / ${p.unit}</div>
+  </div>`).join('');
+}
+function getProductEmoji(unit){const map={KG:'🌾',G:'🌿',HOI:'📦',CAI:'📌',LON:'🥫',GOI:'🎁',LIT:'💧',CHAI:'🍶'};return map[unit]||'📦'}
+function addToCart(productId){
+  const p=getProductById(productId);if(!p)return;
+  const existing=cart.find(c=>c.productId===productId);
+  if(existing)existing.qty++;
+  else cart.push({productId,qty:1,unit:p.unit});
+  updateCartUI();toast(`Đã thêm ${p.name}`);
+}
+function removeFromCart(productId){cart=cart.filter(c=>c.productId!==productId);updateCartUI()}
+function changeQty(productId,delta){
+  const item=cart.find(c=>c.productId===productId);
+  if(!item)return;
+  item.qty+=delta;
+  if(item.qty<=0)removeFromCart(productId);
+  else updateCartUI();
+}
+function updateCartUI(){
+  const cartDiv=document.getElementById('cartItems');
+  if(!cart.length){cartDiv.innerHTML='<div class="empty-state" style="padding:30px"><p>Chưa có sản phẩm</p></div>';document.getElementById('cartTotal').textContent='0₫';document.getElementById('ticketsEarned').style.display='none';return;}
+  let total=0;
+  cartDiv.innerHTML=cart.map(item=>{
+    const p=getProductById(item.productId);if(!p)return'';
+    const sub=p.price*item.qty;total+=sub;
+    return`<div class="cart-item">
+      <div class="name">${p.name}<br><span style="font-size:11px;color:var(--text3)">${p.unit}</span></div>
+      <div class="qty-ctrl">
+        <button class="qty-btn" onclick="changeQty('${item.productId}',-1)">−</button>
+        <span class="qty">${item.qty}</span>
+        <button class="qty-btn" onclick="changeQty('${item.productId}',1)">+</button>
+      </div>
+      <div class="subtotal">${fmtMoney(sub)}</div>
+      <button onclick="removeFromCart('${item.productId}')" style="border:none;background:none;cursor:pointer;color:var(--danger);font-size:16px;padding:0 4px">✕</button>
+    </div>`;
+  }).join('');
+  // Calculate discount
+  const promoId=document.getElementById('salePromo').value;
+  const promo=data.promotions.find(p=>p.id===promoId);
+  let finalTotal=total;
+  if(promo&&promo.type==='discount'&&promo.discount){finalTotal=total*(1-promo.discount/100);}
+  document.getElementById('cartTotal').textContent=fmtMoney(finalTotal);
+  // Calculate tickets
+  let tickets=0;
+  if(promo&&promo.type==='wheel'&&promo.buyProducts){
+    promo.buyProducts.forEach(bp=>{
+      const item=cart.find(c=>c.productId===bp.productId);
+      if(item)tickets+=Math.floor(item.qty/bp.weight)*bp.tickets;
+    });
+  }
+  if(tickets>0){document.getElementById('ticketsEarned').style.display='flex';document.getElementById('ticketsEarnedNum').textContent=tickets;}
+  else{document.getElementById('ticketsEarned').style.display='none';}
+}
+function updateCart(){updateCartUI()}
+function checkout(){
+  if(!cart.length){toast('Giỏ hàng trống','danger');return;}
+  const promoId=document.getElementById('salePromo').value;
+  const custId=document.getElementById('saleCustomer').value;
+  const promo=data.promotions.find(p=>p.id===promoId);
+  let total=cart.reduce((s,item)=>{const p=getProductById(item.productId);return s+(p?p.price*item.qty:0);},0);
+  if(promo&&promo.type==='discount'&&promo.discount)total=total*(1-promo.discount/100);
+  // Tickets
+  let tickets=0;
+  if(promo&&promo.type==='wheel'&&promo.buyProducts){
+    promo.buyProducts.forEach(bp=>{const item=cart.find(c=>c.productId===bp.productId);if(item)tickets+=Math.floor(item.qty/bp.weight)*bp.tickets;});
+  }
+  // Add tickets to customer
+  if(custId&&tickets>0){const c=getCustomerById(custId);if(c)c.points=(c.points||0)+tickets;}
+  const order={id:uid(),code:'DH'+String(data.orders.length+1).padStart(4,'0'),customerId:custId||null,promoId:promoId||null,
+    total,tickets,items:JSON.parse(JSON.stringify(cart)),time:new Date().toISOString(),status:'completed'};
+  data.orders.unshift(order);
+  cart=[];updateCartUI();
+  const cust=getCustomerById(custId);
+  toast(`✅ Đơn hàng ${order.code} thành công! ${tickets>0?`+${tickets} vé quay thưởng`:''}`,'success');
+  if(tickets>0&&cust){
+    setTimeout(()=>{toast(`🎫 ${cust.name} hiện có ${cust.points} lượt quay!`);},1500);
+  }
+}
+
+// ========== ORDERS ==========
+function renderOrders(){
+  const search=document.getElementById('orderSearch').value.toLowerCase();
+  const list=data.orders.filter(o=>{
+    const c=getCustomerById(o.customerId);
+    return o.code.toLowerCase().includes(search)||(c&&c.name.toLowerCase().includes(search));
+  });
+  const tbody=document.getElementById('orderTableBody');
+  if(!list.length){tbody.innerHTML='<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:40px">Chưa có đơn hàng nào</td></tr>';return;}
+  tbody.innerHTML=list.map(o=>{
+    const c=getCustomerById(o.customerId);
+    const pr=data.promotions.find(p=>p.id===o.promoId);
+    return`<tr>
+      <td><code style="font-size:12px;background:var(--surface2);padding:2px 6px;border-radius:4px">${o.code}</code></td>
+      <td>${c?`<div style="display:flex;align-items:center;gap:8px"><div class="customer-avatar" style="width:28px;height:28px;font-size:11px">${c.name.slice(-1)}</div>${c.name}</div>`:'Khách lẻ'}</td>
+      <td>${pr?`<span class="badge badge-purple">${pr.name}</span>`:'—'}</td>
+      <td><strong style="color:var(--accent)">${fmtMoney(o.total)}</strong></td>
+      <td>${o.tickets>0?`<span class="badge badge-active">🎫 ${o.tickets} vé</span>`:'—'}</td>
+      <td style="font-size:12px;color:var(--text2)">${fmtDateTime(o.time)}</td>
+      <td><span class="badge badge-active">Hoàn tất</span></td>
+      <td><button class="btn btn-outline btn-sm" onclick="viewOrder('${o.id}')">Chi tiết</button></td>
+    </tr>`;
+  }).join('');
+}
+function viewOrder(id){
+  const o=data.orders.find(x=>x.id===id);if(!o)return;
+  const c=getCustomerById(o.customerId);
+  const pr=data.promotions.find(p=>p.id===o.promoId);
+  currentOrder=o;
+  document.getElementById('orderDetailTitle').textContent=`Phiếu đơn hàng: ${o.code}`;
+  document.getElementById('orderDetailBody').innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
+      <div><div class="form-label">Khách hàng</div><div style="font-size:15px;font-weight:600">${c?c.name:'Khách lẻ'}</div>${c?`<div style="font-size:13px;color:var(--text2)">${c.phone}</div>`:''}</div>
+      <div><div class="form-label">Chương trình KM</div><div style="font-size:14px">${pr?pr.name:'Không áp dụng'}</div></div>
+      <div><div class="form-label">Thời gian</div><div style="font-size:14px">${fmtDateTime(o.time)}</div></div>
+      <div><div class="form-label">Vé quay thưởng</div><div style="font-size:14px;color:var(--success);font-weight:600">🎫 ${o.tickets} vé</div></div>
+    </div>
+    <div class="section-divider"><div class="dot"></div>Chi tiết sản phẩm</div>
+    <table class="sub-table">
+      <thead><tr><th>Sản phẩm</th><th>ĐVT</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead>
+      <tbody>${o.items.map(item=>{const p=getProductById(item.productId);return`<tr>
+        <td>${p?p.name:'?'}</td><td>${item.unit||p?.unit||''}</td><td>${item.qty}</td>
+        <td>${p?fmtMoney(p.price):'—'}</td><td>${p?fmtMoney(p.price*item.qty):'—'}</td>
+      </tr>`}).join('')}
+      <tr style="font-weight:700;background:var(--surface2)"><td colspan="4" style="text-align:right">Tổng cộng</td><td style="color:var(--accent)">${fmtMoney(o.total)}</td></tr>
+      </tbody>
+    </table>
+  `;
+  openModal('orderDetailModal');
+}
+function printOrder(){
+  if(!currentOrder)return;
+  const c=getCustomerById(currentOrder.customerId);
+  const pr=data.promotions.find(p=>p.id===currentOrder.promoId);
+  const win=window.open('','_blank');
+  win.document.write(`<html><head><title>Phiếu đặt hàng ${currentOrder.code}</title><style>body{font-family:Arial,sans-serif;padding:20px;max-width:400px;margin:0 auto}.header{text-align:center;border-bottom:2px solid #333;padding-bottom:10px;margin-bottom:16px}h2{margin:0;font-size:18px}.item{display:flex;justify-content:space-between;margin:6px 0;font-size:13px}.total{border-top:2px solid #333;margin-top:10px;padding-top:10px;font-weight:bold;font-size:15px;display:flex;justify-content:space-between}.ticket{background:#f0fdf4;border:1px solid #86efac;padding:8px 12px;border-radius:6px;margin-top:12px;text-align:center;color:#16a34a;font-weight:bold}</style></head><body>
+    <div class="header"><h2>🏪 LUCKY SPIN STORE</h2><p style="margin:4px 0;font-size:13px">Phiếu bán hàng: ${currentOrder.code}</p><p style="margin:4px 0;font-size:12px;color:#666">${fmtDateTime(currentOrder.time)}</p></div>
+    <div style="font-size:13px;margin-bottom:10px"><strong>Khách hàng:</strong> ${c?c.name:'Khách lẻ'}<br>${c?`<strong>SĐT:</strong> ${c.phone}`:''}</div>
+    ${currentOrder.items.map(item=>{const p=getProductById(item.productId);return`<div class="item"><span>${p?p.name:'?'} x${item.qty} ${item.unit||''}</span><span>${p?fmtMoney(p.price*item.qty):'—'}</span></div>`;}).join('')}
+    <div class="total"><span>Tổng cộng</span><span>${fmtMoney(currentOrder.total)}</span></div>
+    ${pr?`<div style="font-size:12px;color:#666;margin-top:8px">Chương trình KM: ${pr.name}</div>`:''}
+    ${currentOrder.tickets>0?`<div class="ticket">🎫 ${currentOrder.tickets} vé quay thưởng</div>`:''}
+    <p style="text-align:center;font-size:12px;color:#999;margin-top:20px">Cảm ơn quý khách!</p>
+    </body></html>`);
+  win.print();
+}
+
+// ========== UTILS ==========
+function refreshSelects(){
+  // Refresh sale screen if open
+  const saleCustomer=document.getElementById('saleCustomer');
+  if(saleCustomer){
+    const val=saleCustomer.value;
+    saleCustomer.innerHTML='<option value="">Khách lẻ</option>';
+    data.customers.forEach(c=>{saleCustomer.innerHTML+=`<option value="${c.id}"${c.id===val?' selected':''}>${c.name} (${c.phone})</option>`;});
+  }
+  const salePromo=document.getElementById('salePromo');
+  if(salePromo){
+    const val=salePromo.value;
+    salePromo.innerHTML='<option value="">Không áp dụng</option>';
+    data.promotions.filter(p=>p.status==='active').forEach(p=>{salePromo.innerHTML+=`<option value="${p.id}"${p.id===val?' selected':''}>${p.name}</option>`;});
+  }
+}
+
+// Init
+document.getElementById('currentDate').textContent=new Date().toLocaleDateString('vi-VN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+renderProducts();
+</script>
+</body>
+</html>
